@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscillation Analysis Toolkit | Viewer</title>
+<meta name="description" content="Interactive viewer for the Oscillation Analysis Toolkit, running on synthetic signals.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0A0D18;--fg:#EEF0F7;--mut:#A3A9BF;--soft:#C9CEDF;--panel:#121728;--panel2:#0E1322;--line:rgba(238,240,247,.12);--line2:rgba(238,240,247,.28);--acc:#FF8A3D;--blue:#7FB0FF;
+  --b0:#B48CFF;--b1:#7FB0FF;--b2:#6EDC82;--b3:#FF8A3D}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;font-size:16px;line-height:1.55;
+  background-image:radial-gradient(rgba(127,176,255,.10) 1px,transparent 1.5px);background-size:26px 26px}
+a{color:var(--acc)}
+.mono{font-family:'IBM Plex Mono',Consolas,monospace}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+header.top{position:sticky;top:0;z-index:20;background:rgba(10,13,24,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.logo{display:inline-flex;align-items:center;gap:12px;color:var(--fg);text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.logo svg{display:block;border-radius:10px;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}
+.logo:hover svg{transform:rotate(-8deg) scale(1.08);box-shadow:0 0 0 3px rgba(255,138,61,.25),0 8px 24px rgba(255,138,61,.45)}
+@media (max-width:560px){.logo span{display:none}}
+.back{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;color:var(--fg);text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;transition:background-color .2s,color .2s,border-color .2s}
+.back:hover{background:var(--acc);color:#0A0D18;border-color:var(--acc)}
+.hero{padding:clamp(36px,6vw,72px) 0 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 56px;align-items:end}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+h1{margin:10px 0 0;font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-weight:900;font-size:clamp(48px,7vw,104px);line-height:.88;text-transform:uppercase}
+h1 .o{color:transparent;-webkit-text-stroke:2px var(--acc)}
+.lede{margin:18px 0 0;max-width:40em;color:var(--soft);font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.stat b{display:block;font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:40px;line-height:1;color:var(--acc)}
+.stat span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.steps{display:flex;flex-wrap:wrap;gap:8px 10px;margin:4px 0 28px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.steps span{padding:6px 12px;border:1px solid var(--line);border-radius:999px}
+.steps i{font-style:normal;color:var(--acc);margin-right:6px}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start;padding-bottom:64px}
+@media (max-width:980px){.app{grid-template-columns:1fr}}
+.side{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+@media (max-width:980px){.side{position:static}}
+.side h2,.card h2{margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.search{width:100%;min-height:44px;padding:0 14px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--fg);font:15px 'IBM Plex Sans',sans-serif}
+.search:focus{outline:2px solid var(--acc);outline-offset:1px}
+.list{display:flex;flex-direction:column;gap:14px;max-height:62vh;overflow:auto;padding-right:4px}
+@media (max-width:980px){.list{max-height:none}}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp-h{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.sig{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--fg);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background-color .2s,transform .2s}
+.sig:hover{border-color:var(--acc);transform:translateX(3px)}
+.sig.on{border-color:var(--acc);background:rgba(255,138,61,.10)}
+.sig .nm{font-size:14px;font-weight:600;line-height:1.3}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.strip i{height:5px;border-radius:2px}
+.main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{position:relative;padding:18px 18px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
+.card-t{margin:4px 0 0;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:clamp(26px,3vw,36px);line-height:1;text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px}
+.chart{width:100%;height:340px}
+.chart.psd{height:360px}
+.wins{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin:4px 0 6px}
+@media (max-width:700px){.wins{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.win{position:relative;min-height:44px;padding:6px 4px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--fg);font:500 11px 'IBM Plex Mono',monospace;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .2s}
+.win::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c,transparent)}
+.win:hover{transform:translateY(-2px);border-color:var(--line2)}
+.win.on{border-color:var(--acc);background:rgba(255,138,61,.12);box-shadow:0 0 0 1px var(--acc) inset}
+.win.all{color:var(--acc)}
+.peaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 8px}
+@media (max-width:760px){.peaks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pk{position:relative;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;transition:border-color .3s,box-shadow .3s}
+.pk::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--c)}
+.pk.dom{border-color:var(--c);box-shadow:0 0 22px -6px var(--c)}
+.pk .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.pk .bn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.pk .hz{display:block;margin-top:4px;font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:34px;line-height:1}
+.pk .pw{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--soft)}
+.pk .tag{padding:2px 8px;border-radius:999px;background:var(--c);color:#0A0D18;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.note{margin:0;color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;background:transparent;border:1px solid var(--line2);border-radius:999px;color:var(--fg);font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:#0A0D18}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,23,40,.7);font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);opacity:0;pointer-events:none;transition:opacity .2s}
+.busy .loading{opacity:1}
+.scan{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:0}
+.busy .scan{opacity:1;animation:scan 1s linear infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.method{grid-template-columns:1fr}}
+.method div{padding:16px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.method b{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.method p{margin:0;color:var(--soft);font-size:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);font:12px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);padding:10px 16px;background:var(--acc);color:#0A0D18;border-radius:999px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:40}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="https://danielavellaordonez.com/" aria-label="Daniel Avella Ordonez, home"><svg aria-hidden="true" width="42" height="42" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0A0D18"></rect><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="rgba(238,240,247,.16)" stroke-width="1.5"></rect><path d="M17 11h14.5a21 21 0 0 1 0 42H17z" fill="none" stroke="#FF8A3D" stroke-width="7" stroke-linejoin="round"></path><path d="M6 32h8l3.5-10 5 20 5-17 4 12 3.5-8 3 5h21" fill="none" stroke="#EEF0F7" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Daniel Avella Ordonez</span></a>
+    <a class="back" href="https://danielavellaordonez.com/#portfolio"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg><span>Back to portfolio</span></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="kicker">Viewer / synthetic data</span>
+      <h1>Oscillation <span class="o">analysis</span> toolkit</h1>
+      <p class="lede">An oscillation that matters can look like noise in a raw time series. This tool splits an hour of PMU-style signal into five-minute windows, estimates each window's power spectrum with Welch's method, and reports the strongest oscillation in four frequency bands. Pick a signal, then a window.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>60</b><span>samples per second</span></div>
+      <div class="stat"><b>12</b><span>five-minute windows</span></div>
+      <div class="stat"><b>4</b><span>frequency bands, 0.01 to 15 Hz</span></div>
+      <div class="stat"><b id="nsig">4</b><span>signals in this demo</span></div>
+    </div>
+  </section>
+
+  <div class="steps"><span><i>01</i>Load signals</span><span><i>02</i>Cut into 5-minute windows</span><span><i>03</i>Welch power spectrum</span><span><i>04</i>Strongest peak per band</span></div>
+
+  <div class="app">
+    <aside class="side" aria-label="Signals">
+      <h2>Signals</h2>
+      <input class="search" id="q" type="search" placeholder="Filter: voltage, power, unit B..." aria-label="Filter signals">
+      <div class="list" id="list"></div>
+      <p class="note" style="font-size:12px">The colour strip under each signal shows which band dominated each five-minute window.</p>
+    </aside>
+
+    <div class="main">
+      <section class="card" id="tcard">
+        <div class="scan"></div><div class="loading">Loading signal</div>
+        <div class="card-h">
+          <div><h2>Time domain, one hour</h2><p class="card-t" id="title">Signal</p></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="chart" id="tchart" role="img" aria-label="Signal magnitude over one hour, coloured by dominant band per window"></div>
+        <p class="note">Shaded envelope of the raw 60 Hz samples, coloured by the band that dominated each window. Click a window on the chart or below to open its spectrum.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h">
+          <div><h2>Frequency domain, Welch power spectrum</h2><p class="card-t" id="wtitle">Full hour</p></div>
+          <div class="row"><button class="btn" id="copy" type="button">Copy link to this view</button></div>
+        </div>
+        <div class="wins" id="wins" role="group" aria-label="Choose a window"></div>
+        <div class="peaks" id="peaks"></div>
+        <div class="chart psd" id="fchart" role="img" aria-label="Power spectral density with four shaded bands and the peak in each"></div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-bottom:12px">How it works</h2>
+        <div class="method">
+          <div><b>Windows</b><p>Each signal is cut into twelve five-minute windows, so a short-lived oscillation shows up in its own window instead of being averaged away over the hour.</p></div>
+          <div><b>Welch's method</b><p>Each window is split into overlapping 1,024-sample segments and their spectra are averaged, giving a stable estimate with about 0.06 Hz resolution.</p></div>
+          <div><b>Band peaks</b><p>The strongest peak is found in each band: 0.01 to 0.15 Hz, 0.15 to 1 Hz, 1 to 5 Hz and 5 to 15 Hz. The band with the highest peak dominates the window.</p></div>
+        </div>
+        <p class="note" style="margin-top:14px">These signals are synthetic: oscillations at known frequencies are added to noise, so you can check that the tool finds them. No real measurements are in this repository.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>Daniel Avella Ordonez / Oscillation Analysis Toolkit</span><a href="https://github.com/daniel-chess777/oscillation-analysis-toolkit" target="_blank" rel="noopener">View source on GitHub</a></div></footer>
+<div class="toast" id="toast">Link copied</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.12.1/plotly.min.js"></script>
+<script>
+(function () {
+  var BANDS = [
+    { name: "Band 1", range: "0.01 to 0.15 Hz", lo: 0.01, hi: 0.15, c: "#B48CFF" },
+    { name: "Band 2", range: "0.15 to 1 Hz", lo: 0.15, hi: 1.0, c: "#7FB0FF" },
+    { name: "Band 3", range: "1 to 5 Hz", lo: 1.0, hi: 5.0, c: "#6EDC82" },
+    { name: "Band 4", range: "5 to 15 Hz", lo: 5.0, hi: 15.0, c: "#FF8A3D" }
+  ];
+  var FONT = { family: "IBM Plex Mono, Consolas, monospace", size: 11, color: "#A3A9BF" };
+  var GRID = "rgba(238,240,247,.08)";
+  var cache = {};
+  var state = { id: null, win: -1, rec: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function rgba(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  var SUP = { "-": "\u207B", "0": "\u2070", "1": "\u00B9", "2": "\u00B2", "3": "\u00B3", "4": "\u2074", "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079" };
+  function fmtPow(v) {
+    var e = v.toExponential(2).split("e");
+    var ex = parseInt(e[1], 10);
+    if (ex === 0) { return e[0]; }
+    return e[0] + "\u00D710" + String(ex).split("").map(function (ch) { return SUP[ch] || ""; }).join("");
+  }
+  function mm(i) { return (i * 5 < 10 ? "0" : "") + i * 5 + "-" + ((i + 1) * 5 < 10 ? "0" : "") + (i + 1) * 5; }
+
+  $("legend").innerHTML = BANDS.map(function (b) { return '<span><i style="background:' + b.c + '"></i>' + b.range + "</span>"; }).join("");
+
+  function buildList(index) {
+    $("nsig").textContent = index.length;
+    var units = {};
+    index.forEach(function (r) { (units[r.unit] = units[r.unit] || []).push(r); });
+    var html = "";
+    Object.keys(units).sort().forEach(function (u) {
+      html += '<div class="grp" data-unit="' + u + '"><span class="grp-h">Unit ' + u + "</span>";
+      units[u].forEach(function (r) {
+        var strip = r.doms.map(function (d) { return '<i style="background:' + BANDS[d].c + '"></i>'; }).join("");
+        html += '<button class="sig" type="button" data-id="' + r.id + '" data-q="' + (r.channel + " unit " + u + " " + r.kind).toLowerCase() + '"><span class="nm">' + r.channel + '</span><span class="strip" aria-hidden="true">' + strip + "</span></button>";
+      });
+      html += "</div>";
+    });
+    $("list").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll(".sig"), function (b) {
+      b.addEventListener("click", function () { select(b.getAttribute("data-id"), -1, true); });
+    });
+  }
+  $("q").addEventListener("input", function () {
+    var q = this.value.toLowerCase().trim();
+    Array.prototype.forEach.call(document.querySelectorAll(".grp"), function (g) {
+      var any = false;
+      Array.prototype.forEach.call(g.querySelectorAll(".sig"), function (b) {
+        var hit = !q || b.getAttribute("data-q").indexOf(q) > -1;
+        b.style.display = hit ? "" : "none";
+        if (hit) { any = true; }
+      });
+      g.style.display = any ? "" : "none";
+    });
+  });
+
+  function load(id) {
+    if (cache[id]) { return Promise.resolve(cache[id]); }
+    return fetch("data/" + id + ".json").then(function (r) { return r.json(); }).then(function (d) { cache[id] = d; return d; });
+  }
+
+  function select(id, win, scroll) {
+    $("tcard").classList.add("busy");
+    Array.prototype.forEach.call(document.querySelectorAll(".sig"), function (b) { b.classList.toggle("on", b.getAttribute("data-id") === id); });
+    load(id).then(function (rec) {
+      state.id = id; state.rec = rec; state.win = win;
+      $("title").textContent = "Unit " + rec.unit + " / " + rec.channel;
+      drawTime(rec);
+      buildWins(rec);
+      showWindow(win);
+      $("tcard").classList.remove("busy");
+      if (scroll && window.innerWidth < 980) { $("tcard").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    });
+  }
+
+  function drawTime(rec) {
+    var step = rec.bucket / rec.fs / 60;
+    var per = rec.lo.length / 12;
+    var traces = [];
+    for (var w = 0; w < 12; w += 1) {
+      var a = Math.floor(w * per), b = Math.min(rec.lo.length, Math.floor((w + 1) * per) + 1);
+      var x = [], lo = rec.lo.slice(a, b), hi = rec.hi.slice(a, b);
+      for (var i = a; i < b; i += 1) { x.push(+(i * step).toFixed(4)); }
+      var c = BANDS[rec.windows[w].dom].c;
+      var px = x.concat(x.slice().reverse());
+      var py = hi.concat(lo.slice().reverse());
+      traces.push({ x: px, y: py, type: "scatter", mode: "lines", line: { width: 0.8, color: c }, fill: "toself", fillcolor: rgba(c, 0.45), showlegend: false,
+        hoveron: "points+fills", hovertemplate: "Minutes " + mm(w) + "<br>Dominant: " + BANDS[rec.windows[w].dom].range + "<extra></extra>" });
+    }
+    var shapes = [];
+    for (var k = 1; k < 12; k += 1) { shapes.push({ type: "line", x0: k * 5, x1: k * 5, y0: 0, y1: 1, yref: "paper", line: { color: "rgba(238,240,247,.14)", width: 1, dash: "dot" } }); }
+    if (state.win >= 0) { shapes.push(selShape(state.win)); }
+    Plotly.react("tchart", traces, {
+      margin: { l: 56, r: 12, t: 8, b: 40 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: FONT, hovermode: "closest",
+      xaxis: { title: { text: "Minutes", font: FONT }, range: [0, 60], dtick: 5, gridcolor: GRID, zeroline: false, linecolor: GRID },
+      yaxis: { title: { text: "Magnitude", font: FONT }, gridcolor: GRID, zeroline: false, linecolor: GRID },
+      shapes: shapes, dragmode: "zoom"
+    }, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "toImage"] });
+    var el = $("tchart");
+    if (!el.__wired) {
+      el.__wired = true;
+      el.on("plotly_click", function (ev) {
+        if (!ev.points || !ev.points.length) { return; }
+        var w = Math.min(11, Math.max(0, Math.floor(ev.points[0].x / 5)));
+        showWindow(w);
+      });
+    }
+  }
+  function selShape(w) {
+    return { type: "rect", x0: w * 5, x1: w * 5 + 5, y0: 0, y1: 1, yref: "paper", fillcolor: "rgba(255,138,61,.10)", line: { color: "#FF8A3D", width: 1.5 } };
+  }
+
+  function buildWins(rec) {
+    var html = '<button class="win all" type="button" data-w="-1">Hour</button>';
+    for (var w = 0; w < 12; w += 1) {
+      html += '<button class="win" type="button" data-w="' + w + '" style="--c:' + BANDS[rec.windows[w].dom].c + '" aria-label="Minutes ' + mm(w) + '">' + mm(w) + "</button>";
+    }
+    $("wins").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll(".win"), function (b) {
+      b.addEventListener("click", function () { showWindow(parseInt(b.getAttribute("data-w"), 10)); });
+    });
+  }
+
+  function showWindow(w) {
+    var rec = state.rec;
+    if (!rec) { return; }
+    state.win = w;
+    Array.prototype.forEach.call(document.querySelectorAll(".win"), function (b) { b.classList.toggle("on", parseInt(b.getAttribute("data-w"), 10) === w); });
+    var data = w < 0 ? rec.hour : rec.windows[w];
+    $("wtitle").textContent = w < 0 ? "Full hour" : "Minutes " + mm(w);
+    $("peaks").innerHTML = BANDS.map(function (b, i) {
+      var p = data.peaks[i];
+      var dom = data.dom === i;
+      return '<div class="pk' + (dom ? " dom" : "") + '" style="--c:' + b.c + '"><span class="top"><span class="bn">' + b.range + '</span>' + (dom ? '<span class="tag">Dominant</span>' : "") + '</span><span class="hz">' + p[0].toFixed(2) + ' Hz</span><span class="pw">peak power ' + fmtPow(p[1]) + "</span></div>";
+    }).join("");
+    drawPsd(rec, data);
+    var shapes = [];
+    for (var k = 1; k < 12; k += 1) { shapes.push({ type: "line", x0: k * 5, x1: k * 5, y0: 0, y1: 1, yref: "paper", line: { color: "rgba(238,240,247,.14)", width: 1, dash: "dot" } }); }
+    if (w >= 0) { shapes.push(selShape(w)); }
+    Plotly.relayout("tchart", { shapes: shapes });
+    try { history.replaceState(null, "", "#" + rec.id + (w >= 0 ? "-w" + (w + 1) : "")); } catch (e) {}
+  }
+
+  function drawPsd(rec, data) {
+    var f = [], y = [];
+    for (var i = 0; i < rec.freq.length; i += 1) { if (rec.freq[i] > 0) { f.push(rec.freq[i]); y.push(Math.pow(10, data.psd[i])); } }
+    var traces = [{ x: f, y: y, type: "scatter", mode: "lines", line: { color: "#EEF0F7", width: 2 }, name: "PSD", hovertemplate: "%{x:.2f} Hz<br>%{y:.3e}<extra></extra>" }];
+    BANDS.forEach(function (b, i) {
+      var p = data.peaks[i];
+      traces.push({ x: [p[0]], y: [p[1]], type: "scatter", mode: "markers+text", text: [p[0].toFixed(2) + " Hz"], textposition: p[0] > 9 ? "top left" : "top center",
+        textfont: { family: FONT.family, size: 11, color: b.c },
+        marker: { size: data.dom === i ? 16 : 11, color: b.c, line: { color: "#0A0D18", width: 2 } }, name: b.range,
+        hovertemplate: b.range + "<br>Peak %{x:.2f} Hz<br>%{y:.3e}<extra></extra>" });
+    });
+    var shapes = BANDS.map(function (b) { return { type: "rect", x0: b.lo, x1: b.hi, y0: 0, y1: 1, yref: "paper", fillcolor: rgba(b.c, 0.10), line: { width: 0 }, layer: "below" }; });
+    Plotly.react("fchart", traces, {
+      margin: { l: 64, r: 12, t: 24, b: 44 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: FONT, showlegend: false, hovermode: "closest",
+      xaxis: { title: { text: "Frequency (Hz), log scale", font: FONT }, type: "log", range: [Math.log10(0.01), Math.log10(15)], gridcolor: GRID, zeroline: false, linecolor: GRID,
+        tickvals: [0.01, 0.03, 0.1, 0.15, 0.3, 1, 2, 5, 10, 15], ticktext: ["0.01", "0.03", "0.1", "0.15", "0.3", "1", "2", "5", "10", "15"] },
+      yaxis: { title: { text: "Power", font: FONT }, type: "log", exponentformat: "e", gridcolor: GRID, zeroline: false, linecolor: GRID },
+      shapes: shapes,
+      transition: { duration: 350, easing: "cubic-in-out" }
+    }, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "toImage"] });
+  }
+
+  $("copy").addEventListener("click", function () {
+    var url = location.href;
+    var done = function () { var t = $("toast"); t.classList.add("on"); setTimeout(function () { t.classList.remove("on"); }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); } else { done(); }
+  });
+
+  fetch("data/index.json").then(function (r) { return r.json(); }).then(function (index) {
+    buildList(index);
+    var h = (location.hash || "").replace("#", "");
+    var m = /^(.*?)(?:-w(\d{1,2}))?$/.exec(h);
+    var id = m ? m[1] : "";
+    var w = m && m[2] ? parseInt(m[2], 10) - 1 : -1;
+    var q = new URLSearchParams(location.search);
+    if (!id && q.get("signal")) { id = q.get("signal"); w = parseInt(q.get("window") || "0", 10) - 1; }
+    var ok = index.some(function (r) { return r.id === id; });
+    if (!ok) { id = index[0].id; w = -1; }
+    select(id, isNaN(w) ? -1 : Math.max(-1, Math.min(11, w)), false);
+  });
+})();
+</script>
+</body>
+</html>

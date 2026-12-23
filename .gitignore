@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+output/
+# Measurement data never goes in this repository
+*.csv
+*.xlsx
+*.xls
+*.parquet
+.pytest_cache/
